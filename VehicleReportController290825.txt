@@ -1,0 +1,1167 @@
+/*⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘* 
+*    MODULE    : MM
+*⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘*
+*    Objective                 : Vehicle Reporting
+*    Client Name               : Sanathan Textile
+*    Date Created              : 26.12.2023
+*    Designed and Developed by : Rahul Ratan Majumdar
+*    Company                   : TechWit Business Solutions
+*⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘⫘*
+*/
+sap.ui.define([
+    "sap/ui/core/mvc/Controller",
+    "sap/m/MessageToast",
+    "sap/ui/model/json/JSONModel",
+    "sap/ui/model/odata/v2/ODataModel",
+    "sap/m/MessageBox",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator"
+    
+   
+], function (Controller, MessageToast, JSONModel, ODataModel, MessageBox, Filter, FilterOperator) {
+    "use strict";
+   
+ 
+//◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤
+
+//⚔︎Global Variables~ /₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪₪
+
+//◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤◢◣◥◤
+    
+    let isDriverVideoStarted = false;
+    let driverVideoElement;
+    let isVehicleVideoStarted = false; 
+    let vehicleVideoElement;
+    var that, oBundle, Lang, oDataModel,imgVehicleURL,imgDriverURL,
+    oDataModel2,VehicleType,VehicleTypeDesc,VehicleImage1, DriverImage1; 
+ 
+    return Controller.extend("zvehiclereport.VehicleReport", {
+        ////////////////////////////////INITIAL LOAD FUNCTIONS///////////////////////////////
+        onInit: function () {
+            that = this;
+           
+           
+            var oData = "/sap/opu/odata/sap/ZMP_VEHICLE_TRACKING_SRV/";
+            oDataModel = new ODataModel(oData);                           
+            Lang = sap.ui.getCore().getConfiguration().getLanguage().toUpperCase();
+            
+            
+    		that.oLVLangModel = new sap.ui.model.resource.ResourceModel(
+    				{ 
+    					bundleUrl : "i18n/i18n.properties",
+    					"bundleLocale" : Lang
+    				});
+    		that.getView().setModel(
+    				that.oLVLangModel, "i18n");
+    		oBundle = that.getView().getModel("i18n").getResourceBundle();
+    		
+    		 var oData2 = "/sap/opu/odata/SAP/ZMP_UI_PARAMETER_SRV_01/"
+          	      oDataModel2 = new ODataModel(oData2);
+          	     var userNm;
+                     oDataModel2.read("/Zet_User_Set", {
+                  success: function (oData) {
+                          userNm = oData.results[0].User;
+                          oDataModel2.read("/Zet_UiParaSet(Usernm='" + userNm + "')", {
+                              success: function (uiParaData) {
+                                    VehicleType =  uiParaData.VehMoveType;
+                                    VehicleTypeDesc = uiParaData.VehMovDescr
+                                    
+                                  var updateData = {
+                                  		Usernm: uiParaData.Usernm,
+                                  		Timestamp: uiParaData.Timestamp,
+                                          ExecutionFg:'X'
+                                      };
+                               
+                                    oDataModel2.update("/Zet_UiParaSet(Usernm='" + updateData.Usernm + "')", updateData);
+
+                              },
+                              error: function (error) {
+                                  MessageBox.error(oBundle.getText("error.Usernm"));
+                              }
+                          });
+                      },
+                      error: function (error) {
+                          MessageBox.error(oBundle.getText("error.Usernm"));
+                      }
+                  });
+                     
+            sap.ui.core.BusyIndicator.show(0);
+            oDataModel.read("/Zet_Get_PlantSet", {
+                success: function (oData) {
+                   
+                    if (oData.results.length > 0) {
+                        that.getView().byId("iEPlant").setValue(oData.results[0].Plant);
+                        that.getView().byId("iEPlantDescription").setText(oData.results[0].Descr);
+                        that.getView().byId("iGateInNo").setValue(oData.results[0].GATE_IN_NO);
+                        that.getView().byId("iGateInNoDescription").setText(oData.results[0].GATEDESC);
+                        sap.ui.core.BusyIndicator.hide();
+                    } else {
+                        MessageToast.show(oBundle.getText("error.empPlant"));
+                        sap.ui.core.BusyIndicator.hide();
+                    }
+               
+                },
+                error: function (error) {
+                    MessageToast.show(oBundle.getText("error.errMsg" + error));
+                    sap.ui.core.BusyIndicator.hide();
+                }
+            });
+           
+        },
+
+         onBeforeUploadStarts: function (oEvent) {
+        	 
+			var oCustomerHeaderSlug = new sap.m.UploadCollectionParameter({
+				name: "slug",
+				value: oEvent.getParameter("fileName")
+			});
+			oEvent.getParameters().addHeaderParameter(oCustomerHeaderSlug);
+
+
+			
+		},
+		onUploadComplete: function (oEvent) {
+		    // Assuming oEvent contains information about the completed upload
+		    var oDataModel3 = new sap.ui.model.odata.ODataModel("/sap/opu/odata/sap/ZMP_MEDIA_SRV/", {
+		        json: true,
+		        useBatch: false
+		    });
+
+		    oDataModel3.refresh();
+		},
+
+
+ 
+        onAfterRendering: function () {
+            that.getView().byId("iVehicleGateRepNo").focus();
+            ["iVehicleGateRepNo"].forEach(function (item) {
+                that.getView().byId(item).attachBrowserEvent("keypress", function (e) {
+                    var key_codes = [9, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 46];
+                    if (!($.inArray(e.which, key_codes) >= 0)) {
+                        e.preventDefault();
+                    }
+                });
+            })
+        },
+        ////////////////////////////////FIRST PAGE FUNCTIONS///////////////////////////////
+        onLiveChgvReNo: function (oEvent) {
+            that.fnValidateField("iVehicleGateRepNo", "N", "", "I");
+            if (that.getView().byId("iVehicleGateRepNo").getValue().trim().length > 0) {
+                that.getView().byId("bWithoutReportingNumber").setVisible(false);
+            }
+            else {
+                that.getView().byId("bWithoutReportingNumber").setVisible(true);
+            }
+        },
+ 
+        handlePlantValueHelpRequest: function () {
+            sap.ui.core.BusyIndicator.show(0);
+            oDataModel.read("/PcWerksSet", {
+                success: function (oData) {
+                    that.getView().byId("diaValueHelpPlant").setModel(new JSONModel(oData));
+                    that.getView().byId("diaValueHelpPlant").open();
+                    sap.ui.core.BusyIndicator.hide();
+                }
+            })
+        },
+ 
+        onSearchPlant: function (oEvent) {
+            const sSearchQuery = oEvent.getParameter("newValue").toLowerCase();
+            const oTable = this.getView().byId("tPlant"); 
+            oTable.getItems().forEach(oItem => {
+              oItem.setVisible(this.customFilterFunction(oItem, sSearchQuery));
+            });
+          },
+         
+          customFilterFunction: function (oItem, sSearchQuery) {
+            const aCells = oItem.getCells();
+            return aCells.some(oCell => oCell.getText && oCell.getText().toLowerCase().includes(sSearchQuery));
+          },
+ 
+        fnPlantVHPress: function (oEvent) {
+            that.fnValidateField("iEPlant", "N", "", "I");
+            var selRow = oEvent.getSource().getBindingContext().getObject();
+            that.getView().byId("iEPlant").setValue(selRow.Werks);
+            that.getView().byId("iEPlantDescription").setText(selRow.Name1);
+            that.getView().byId("diaValueHelpPlant").close();
+        },
+        fnClosePlantVH: function () {
+            that.getView().byId("diaValueHelpPlant").close();
+        },
+ 
+        handleGateInNoValueHelpRequest: function () {
+            sap.ui.core.BusyIndicator.show(0);
+            var oFilter = new Filter("Werks", FilterOperator.EQ, that.getView().byId("iEPlant").getValue());
+            oDataModel.read("/ZmhGatenoSet", {
+                filters: [oFilter],
+                success: function (oData) {
+                    that.getView().byId("diaValueHelpGateInNo").setModel(new JSONModel(oData));
+                    that.getView().byId("diaValueHelpGateInNo").open();
+                    sap.ui.core.BusyIndicator.hide();
+                }
+            })
+        },
+        onSearchGateInNo:function(oEvent){
+            const sSearchQuery = oEvent.getParameter("newValue").toLowerCase();
+            const oTable = this.getView().byId("tGateInNo"); 
+         
+            oTable.getItems().forEach(oItem => {
+              oItem.setVisible(this.customFilterFunction(oItem, sSearchQuery));
+            });
+          },
+         
+          customFilterFunction: function (oItem, sSearchQuery) {
+            const aCells = oItem.getCells();
+            return aCells.some(oCell => oCell.getText && oCell.getText().toLowerCase().includes(sSearchQuery));
+ 
+        },
+        fnGateInNoVHPress: function (oEvent) {
+            that.fnValidateField("iGateInNo", "N", "", "I");
+            var selRow = oEvent.getSource().getBindingContext().getObject();
+            that.getView().byId("iGateInNo").setValue(selRow.Gateno);
+            that.getView().byId("iGateInNoDescription").setText(selRow.Gatedesc);
+            that.getView().byId("diaValueHelpGateInNo").close();
+        },
+        fnCloseGateInNoVH: function () {
+            that.getView().byId("diaValueHelpGateInNo").close();
+        },
+ 
+        fnGateRepNoVHPress: function (oEvent) {
+            that.fnValidateField("iVehicleGateRepNo", "N", "", "I");
+            var selRow = oEvent.getSource().getBindingContext().getObject();
+            that.getView().byId("iVehicleGateRepNo").setValue(selRow.vgr_no);
+            that.getView().byId("diaValueHelpGateRepNo").close();
+            that.getView().byId("iVehicleGateRepNo").focus();
+        },
+ 
+        onSearchGateRepNo:function(oEvent){
+ 
+            const sSearchQuery = oEvent.getParameter("newValue").toLowerCase();
+            const oTable = this.getView().byId("tGateRepNo"); 
+         
+            oTable.getItems().forEach(oItem => {
+              oItem.setVisible(this.customFilterFunction(oItem, sSearchQuery));
+            });
+          },
+         
+          customFilterFunction: function (oItem, sSearchQuery) {
+            const aCells = oItem.getCells();
+            return aCells.some(oCell => oCell.getText && oCell.getText().toLowerCase().includes(sSearchQuery));
+        },
+ 
+        fnCloseDiaGateRepNoVH: function () {
+            that.getView().byId("diaValueHelpGateRepNo").close();
+        },
+ 
+        handleGateRepNoValueHelpRequest: function () {
+            var plantVal = that.getView().byId("iEPlant").getValue();
+ 
+            sap.ui.core.BusyIndicator.show(0);
+            var ofilters = [];
+            var plantFilter = new Filter("werks", FilterOperator.EQ, plantVal);
+            var movTypFilter = new Filter("veh_move_type",FilterOperator.EQ, VehicleType)
+            ofilters.push(plantFilter);
+            ofilters.push(movTypFilter); 
+            oDataModel.read("/Zet_vgrnoSet", {
+                filters: ofilters,
+                success: function (oData) {                     
+                    if (oData.results.length > 0) {
+                    	 var oModel = new JSONModel(oData);
+                         
+                         oModel.setSizeLimit(20000);
+                        that.getView().byId("diaValueHelpGateRepNo").setModel(oModel);
+                        that.getView().byId("diaValueHelpGateRepNo").open();
+                        
+                    }else{
+                        MessageBox.error(oBundle.getText("error.vehReportingNo"));
+
+                    }
+                    sap.ui.core.BusyIndicator.hide();
+                }
+            });
+        },
+ 
+        onWithReportingNumber: function (oEvent) {
+      
+            var fieldError = that.validateFirstScreen("01");
+            if (fieldError > 0)
+                return;
+            that.getView().byId("iOutBoundGetEntry").setEnabled(false);
+            var VehicleGateRepNo = that.getView().byId("iVehicleGateRepNo").getValue();
+            var EPlant = that.getView().byId("iEPlant").getValue();
+            var GateInNo = that.getView().byId("iGateInNo").getValue(); 
+            that.getView().byId("iMoveMentType").setValue(VehicleType);
+            that.getView().byId("lMoveMentTypeDesc").setText(VehicleTypeDesc);
+            
+ 
+            oDataModel.read("/ZET_VEHTRACK_EXTSet(VgrNo='" + VehicleGateRepNo + "',Werks='" + EPlant + "',Gateno='" + GateInNo + "')", {
+                success: function (oData) {
+                	 
+                    if (oData.MessageType === "E") {
+                        MessageBox.error(oData.Message);
+                        return;
+                    } else {
+                    	that.getView().byId("iTransporterNmDesc").setEnabled(false);
+                    	that.getView().byId("iMaterialType").setEnabled(false);
+                    	var Date = oData.GateEntryDate;
+                    	var date1 = Date.getDate();
+                    	var month1 = Date.getMonth() + 1;
+                    	var year1 = Date.getFullYear();
+                    	var formattedDate = `${date1}/${month1}/${year1}`;
+                    	that.getView().byId("iEnterDate").setValue(formattedDate);
+                        that.getView().setModel(new JSONModel(oData));
+                        that.fnGotoNextScreen("01");
+                    }
+                },
+                error: function (oError) {
+                 that.onExceptionHandling(oError);
+                   
+                }
+            });
+        }, 
+        onExceptionHandling: function(oError){
+        	   var errMsg = JSON.parse(oError.responseText);
+ 		        var errDetails = errMsg.error.innererror.errordetails;
+ 		        var msg = '';
+
+ 		        for (var i = 0; i < errDetails.length; i++) {
+ 		            msg += errDetails[i].message + '\n';
+ 		        }
+
+ 		        MessageBox.error(msg, {
+ 		            title: 'Error',
+ 		            onClose: function () {
+ 		            }
+ 		        });
+        },
+ 
+        onWithoutReportingNumber: function (oEvent) {
+        	
+            var fieldError = that.validateFirstScreen("02");
+            if (fieldError > 0)
+                return;
+ 
+            var EPlant = that.getView().byId("iEPlant").getValue();
+            var GateInNo = that.getView().byId("iGateInNo").getValue();
+            
+            that.getView().byId("iMoveMentType").setValue(VehicleType);
+            that.getView().byId("lMoveMentTypeDesc").setText(VehicleTypeDesc);
+ 
+            oDataModel.read("/ZET_VEHTRACK_EXTSet(VgrNo='',Werks='" + EPlant + "',Gateno='" + GateInNo + "')", {
+                success: function (oData) {                     
+                 
+                    if (oData.MessageType === "E") {
+                        MessageBox.error(oData.Message);
+                        return;
+                    } else {
+                    	that.getView().byId("iMaterialType").setEnabled(true);
+                    	if(VehicleType == "O"){
+                    		that.getView().byId("iTransporterCode").setEnabled(false);
+                        	that.getView().byId("iTransporterNmDesc").setEnabled(false);
+                    	}else{
+                    		that.getView().byId("iTransporterNmDesc").setEnabled(true);
+                    	}
+                    	   var pDesc = that.getView().byId("iEPlantDescription").getText();
+                           oData.PlantDescr = pDesc;
+                           var gDesc = that.getView().byId("iGateInNoDescription").getText();
+                           oData.Gatedesc = gDesc;
+                        that.getView().setModel(new JSONModel(oData));
+                        that.fnGotoNextScreen("02");
+                    }
+                },
+                error: function (oError) {
+                	that.onExceptionHandling(oError);
+                }
+            });
+        },
+ 
+        ////////////////////////////////SECOND PAGE FUNCTIONS///////////////////////////////
+ 
+        onVehicleLiveChg: function () {
+            var mainModel = that.getView().getModel().getData();
+            mainModel.FitnessUptoDt = null;
+            mainModel.TaxUptoDt = null;
+            mainModel.InsUptoDt = null;
+            mainModel.PucUptoDt = null;
+            that.getView().byId("iFitnessVupto").setEnabled(true);
+            that.getView().byId("iMvTaxupto").setEnabled(true);
+            that.getView().byId("iInsuranceUpto").setEnabled(true);
+            that.getView().byId("iPuccUpto").setEnabled(true);
+            that.getView().getModel().refresh();
+        },
+ 
+        onSubmitVehicle: function (oEvent) {
+            var mainModel = that.getView().getModel().getData();
+//            var VehicleNo =encodeURIComponent(that.getView().byId("iVehicleNo").getValue());
+            var VehicleNo = that.getView().byId("iVehicleNo").getValue();
+            var EPlant = that.getView().byId("iEPlant").getValue();
+            var GateInNo = that.getView().byId("iGateInNo").getValue();
+            var mtrTy = that.getView().byId("iMaterialType").getValue();
+            var outGeno = that.getView().byId("iOutBoundGetEntry").getValue();
+            that.getView().byId("bDriver").setEnabled(true);
+            oDataModel.read("/ZET_VEHICLE_INFOSet(VehNo='" + VehicleNo + "',Werks='" + EPlant + "',Gateno='" + GateInNo + "',RefGeNo='" + outGeno + "',MtrlType='" + mtrTy +"')", {
+                success: function (oData) {
+                	if (oData.MessageType == "E") {
+                	    MessageBox.error(oData.Message, {
+                	        onClose: function (oAction) {
+                	           
+                	            ["iFitnessVupto", "iMvTaxupto", "iInsuranceUpto", "iPuccUpto", "iEnterDate", "iEnterBy", "iEnterTime"].forEach(items => {
+                	                that.getView().byId(items).setValue("");
+                	            });
+
+                	            that.getView().byId("bDriver").setEnabled(false);
+                	        }
+                	    });
+
+                	    return;
+                	}
+               
+                	that.getView().byId("iDriverLicenseNo").setValue(oData.LicenceNo);	
+                	that.getView().byId("iDriverNm").setValue(oData.DriverName);	
+                	that.getView().byId("iLicenseState").setValue(oData.LicenceState);	
+                	that.getView().byId("iLicenseExpDate").setDateValue(oData.LicenceExpDt);	
+                	that.getView().byId("iDestination").setValue(oData.Destination);	
+                	that.getView().byId("iTransporterCode").setValue(oData.Lifnr);	
+                	that.getView().byId("iTransporterNmDesc").setValue(oData.Trptnm);	
+                	
+                	
+                	var Date = oData.GateEntryDate;
+                	var date1 = Date.getDate();
+                	var month1 = Date.getMonth() + 1;
+                	var year1 = Date.getFullYear();
+                	var formattedDate = `${date1}/${month1}/${year1}`;
+                	that.getView().byId("iEnterDate").setValue(formattedDate);
+                	 that.getView().byId("iEnterBy").setValue(oData.GateEntryBy);
+                	 that.getView().byId("iEnterTime").setValue(oData.GateEntryTm);
+                	 that.getView().byId("iVehicleTyp").setValue(oData.VehType);
+                	 that.getView().byId("lVehicleTypDescription").setText(oData.VehTypeDes);
+                	 
+                    mainModel.FitnessUptoDt = oData.FitnessUptoDt;
+                    if (oData.FitnessUptoDt == null)
+                        that.getView().byId("iFitnessVupto").setEnabled(true);
+                    else
+                        that.getView().byId("iFitnessVupto").setEnabled(false);
+ 
+                    mainModel.TaxUptoDt = oData.TaxUptoDt;
+                    if (oData.TaxUptoDt == null)
+                        that.getView().byId("iMvTaxupto").setEnabled(true);
+                    else
+                        that.getView().byId("iMvTaxupto").setEnabled(false);
+ 
+                    mainModel.InsUptoDt = oData.InsUptoDt;
+                    if (oData.InsUptoDt == null)
+                        that.getView().byId("iInsuranceUpto").setEnabled(true);
+                    else
+                        that.getView().byId("iInsuranceUpto").setEnabled(false);
+ 
+                    mainModel.PucUptoDt = oData.PucUptoDt;
+                    if (oData.PucUptoDt == null)
+                        that.getView().byId("iPuccUpto").setEnabled(true);
+                    else
+                        that.getView().byId("iPuccUpto").setEnabled(false);
+ 
+                    if (oData.FitnessUptoDt == null && oData.TaxUptoDt == null &&
+                        oData.InsUptoDt == null && oData.PucUptoDt == null) {
+                        MessageToast.show(oBundle.getText("toast.enterManual"));
+                    }
+                    that.getView().getModel().refresh();
+                },
+                error: function (oError) {
+
+               	 that.onExceptionHandling(oError);
+                    
+                }
+            })
+        },
+       
+ 
+        handleVehicleTypValueHelpRequest: function () {
+            sap.ui.core.BusyIndicator.show(0);
+            oDataModel.read("/ZmhVehtpSet", {
+                success: function (oData) {
+                    that.getView().byId("diaValueHelpVehicleTyp").setModel(new JSONModel(oData));
+                    that.getView().byId("diaValueHelpVehicleTyp").open();                     
+                    sap.ui.core.BusyIndicator.hide();
+                }
+            })
+        },
+        fnVehicleTypeVHPress: function (oEvent) {
+            var selRow = oEvent.getSource().getBindingContext().getObject();
+            that.getView().byId("iVehicleTyp").setValue(selRow.VehType);
+            that.getView().byId("lVehicleTypDescription").setText(selRow.VehTypeDescr);
+            that.getView().byId("diaValueHelpVehicleTyp").close();
+        },
+        fnCloseVehicleTypVH: function () {
+            that.getView().byId("diaValueHelpVehicleTyp").close();
+        },
+ 
+        handleMaterialTypValueHelpRequest: function () {
+            sap.ui.core.BusyIndicator.show(0);
+            var ofilter = [];
+            var movTyp = new Filter("VehMoveType",FilterOperator.EQ,VehicleType)
+            ofilter.push(movTyp);
+            oDataModel.read("/Zet_mtrlSet", {
+            	filters: ofilter,
+                success: function (oData) {
+                	  for(let i = 0; i < oData.results.length; i++){
+                		  if(oData.results[i].VehMoveType == 'I'){
+                			  
+                			  oData.results[i].VehMoveType = 'Inbound'; 
+                		  }else{
+                			  oData.results[i].VehMoveType = 'Outbound';
+                		  }
+                	  }
+                    that.getView().byId("diaValueHelpMaterialTyp").setModel(new JSONModel(oData));
+                    that.getView().byId("diaValueHelpMaterialTyp").open();
+                   
+                    sap.ui.core.BusyIndicator.hide();
+                }
+            })
+        },
+        onSearchMaterialTyp:function(oEvent){
+            const sSearchQuery = oEvent.getParameter("newValue").toLowerCase();
+            const oTable = this.getView().byId("tMaterialTyp"); 
+         
+            oTable.getItems().forEach(oItem => {
+              oItem.setVisible(this.customFilterFunction(oItem, sSearchQuery));
+            });
+          },
+         
+          customFilterFunction: function (oItem, sSearchQuery) {
+            const aCells = oItem.getCells();
+            return aCells.some(oCell => oCell.getText && oCell.getText().toLowerCase().includes(sSearchQuery));
+        },
+        fnMtrlTypeVHPress: function (oEvent) {
+            var selRow = oEvent.getSource().getBindingContext().getObject();
+            that.getView().byId("iMaterialType").setValue(selRow.MtrlType); 
+            if(selRow.MtrlType == "ISTO" || selRow.MtrlType == "IRTU"  ){ 
+            	that.getView().byId("iOutBoundGetEntry").setEnabled(true);
+            }else{
+            	that.getView().byId("iOutBoundGetEntry").setEnabled(false);
+            }
+            that.getView().byId("lMaterialTypeDesc").setText(selRow.MtrlDescr);
+            that.getView().byId("diaValueHelpMaterialTyp").close();
+        },
+       
+        fnCloseMaterialTypVH: function () {
+            that.getView().byId("diaValueHelpMaterialTyp").close();
+        },
+ 
+        handleMovMentTypValueHelpRequest: function () {
+            sap.ui.core.BusyIndicator.show(0);
+            oDataModel.read("/zet_vehmovSet", {
+                success: function (oData) {               	  
+                    that.getView().byId("diaValueHelpMovMentTyp").setModel(new JSONModel(oData));
+                    that.getView().byId("diaValueHelpMovMentTyp").open();                   
+                    sap.ui.core.BusyIndicator.hide();
+                }
+            })
+        },
+        fnMovMentTypVHPress: function (oEvent) {
+            var selRow = oEvent.getSource().getBindingContext().getObject();
+            that.getView().byId("iMoveMentType").setValue(selRow.vehMov);
+            that.getView().byId("lMoveMentTypeDesc").setText(selRow.Descr);
+            that.getView().byId("diaValueHelpMovMentTyp").close();
+        },
+        fnCloseMovMentTypVH: function () {
+            that.getView().byId("diaValueHelpMovMentTyp").close();
+        },
+ 
+        handleTransporterCodeValueHelpRequest: function () {
+            sap.ui.core.BusyIndicator.show(0);
+            oDataModel.read("/Zet_TransporterSet", {
+                success: function (oData) {
+                	 var oModel = new JSONModel(oData);
+                     oModel.setSizeLimit(10000);
+                    that.getView().byId("diaValueHelpTransporterCode").setModel(oModel);
+                    that.getView().byId("diaValueHelpTransporterCode").open();                    
+                    sap.ui.core.BusyIndicator.hide();
+                },
+                error: function (oError) {
+                    // Handle error
+                    sap.ui.core.BusyIndicator.hide();
+                }
+          });
+
+      },
+        onSearchTransporterCode:function(oEvent){
+            const sSearchQuery = oEvent.getParameter("newValue").toLowerCase();
+            const oTable = this.getView().byId("tTransporterCode"); 
+         
+            oTable.getItems().forEach(oItem => {
+              oItem.setVisible(this.customFilterFunction(oItem, sSearchQuery));
+            });
+          },
+         
+          customFilterFunction: function (oItem, sSearchQuery) {
+            const aCells = oItem.getCells();
+            return aCells.some(oCell => oCell.getText && oCell.getText().toLowerCase().includes(sSearchQuery));
+        },
+       
+        fnTransporterCodeVHPress: function (oEvent) {
+            var selRow = oEvent.getSource().getBindingContext().getObject();
+            that.getView().byId("iTransporterCode").setValue(selRow.Lifnr);
+            if(VehicleType == "I"){
+                if( that.getView().byId("iTransporterCode").getValue().length > 0){
+                	that.getView().byId("iTransporterNmDesc").setEnabled(false);
+                }
+            }
+            that.getView().byId("iTransporterNmDesc").setValue(selRow.name1);
+            that.getView().byId("diaValueHelpTransporterCode").close();
+            	
+        },
+        fnCloseTransporterCodeVH: function () {
+            that.getView().byId("diaValueHelpTransporterCode").close();
+        },
+        handleLicenceStateValueHelpRequest: function () {
+            var oFilter = new Filter("Land1", FilterOperator.EQ,"IN");
+            sap.ui.core.BusyIndicator.show(0);
+            oDataModel.read("/ZmhState001Set", {
+               
+                filters : [oFilter],
+                success: function (oData) {
+                     
+                    that.getView().byId("diaValueHelpLicenceState").setModel(new JSONModel(oData));
+                    that.getView().byId("diaValueHelpLicenceState").open();
+                   
+                    sap.ui.core.BusyIndicator.hide();
+                }
+            })
+        },
+        onSearchLicenceState:function(oEvent){
+            const sSearchQuery = oEvent.getParameter("newValue").toLowerCase();
+            const oTable = this.getView().byId("tLicenseState"); 
+         
+            oTable.getItems().forEach(oItem => {
+              oItem.setVisible(this.customFilterFunction(oItem, sSearchQuery));
+            });
+          },
+         
+          customFilterFunction: function (oItem, sSearchQuery) {
+            const aCells = oItem.getCells();
+            return aCells.some(oCell => oCell.getText && oCell.getText().toLowerCase().includes(sSearchQuery));
+        },
+        fnLicenceStateVHPress: function (oEvent) {
+            var selRow = oEvent.getSource().getBindingContext().getObject();
+            that.getView().byId("iLicenseState").setValue(selRow.Bezei);
+            that.getView().byId("diaValueHelpLicenceState").close();
+        },
+        fnCloseLicenceStateVH: function () {
+            that.getView().byId("diaValueHelpLicenceState").close();
+        },
+ 
+        handleVehicleNoHelpRequest: function () {
+            sap.ui.core.BusyIndicator.show(0);
+
+            oDataModel.read("/Zmh_VehnoSet", {
+                success: function (oData) {
+                    var oModel = new JSONModel(oData);
+                    
+                    oModel.setSizeLimit(10000);
+
+                    that.getView().byId("diaValueHelpVehicleNo").setModel(oModel);
+                    that.getView().byId("diaValueHelpVehicleNo").open();
+                    sap.ui.core.BusyIndicator.hide();
+                }
+            });
+        },
+
+        onSearchVehicleNo:function(oEvent){
+            const sSearchQuery = oEvent.getParameter("newValue").toLowerCase();
+            const oTable = this.getView().byId("tVehicleNo"); 
+         
+            oTable.getItems().forEach(oItem => {
+              oItem.setVisible(this.customFilterFunction(oItem, sSearchQuery));
+            });
+          },
+         
+          customFilterFunction: function (oItem, sSearchQuery) {
+            const aCells = oItem.getCells();
+            return aCells.some(oCell => oCell.getText && oCell.getText().toLowerCase().includes(sSearchQuery));
+        },
+        fnVehicleNoVHPress: function (oEvent) {
+            var selRow = oEvent.getSource().getBindingContext().getObject();
+
+            that.getView().byId("iVehicleNo").setValue(selRow.VehNo);
+            that.getView().byId("diaValueHelpVehicleNo").close();
+        },
+        fnCloseVehicleNoVH: function () {
+            that.getView().byId("diaValueHelpVehicleNo").close();
+        },
+        onSavePress: function (oEvent) {
+            var modelData = that.prepareModel();
+            var mainModel = that.getView().getModel().getData();
+            modelData.LicenceState = that.getView().byId("iLicenseState").getValue();
+            modelData.VehMoveType = VehicleType;
+            modelData.RefGeNo = that.getView().byId("iOutBoundGetEntry").getValue();
+          
+            var licNo = that.getView().byId("iDriverLicenseNo").getValue();
+            var vehNo = that.getView().byId("iVehicleNo").getValue();
+            var taxUpTo = that.getView().byId("iMvTaxupto").getDateValue();
+            var insUpTo = that.getView().byId("iInsuranceUpto").getDateValue();
+            var LicExpDt = that.getView().byId("iLicenseExpDate").getDateValue();
+            var fitVal = that.getView().byId("iFitnessVupto").getDateValue();
+            var pucVal = that.getView().byId("iPuccUpto").getDateValue();
+            
+             var ofilter = [];
+             var vehNofilter = new Filter("VehNo", FilterOperator.EQ, vehNo);
+             var fitFilter = new Filter("FitnessUptoDt", FilterOperator.EQ, fitVal);
+             var taxFilter = new Filter("TaxUptoDt", FilterOperator.EQ, taxUpTo); 
+             var InsFilter = new Filter("InsUptoDt", FilterOperator.EQ, insUpTo);
+             var licenseExp = new Filter("LicenceExpDt", FilterOperator.EQ, LicExpDt);
+             var pucUpToDt  = new Filter("PucUptoDt", FilterOperator.EQ, pucVal);
+             var licNoFilter = new Filter("LicenceNo", FilterOperator.EQ, licNo);
+             
+             ofilter.push(licNoFilter);
+             ofilter.push(licenseExp);
+             ofilter.push(pucUpToDt);
+             ofilter.push(vehNofilter);
+             ofilter.push(fitFilter);
+             ofilter.push(taxFilter);
+             ofilter.push(InsFilter);
+             
+            if(VehicleType == "I"){
+            	oDataModel.read("/Zet_CheckWarningSet",{
+            		filters: ofilter,
+            		success:function(oData){
+        			 
+            		},
+            		error: function (oError) {
+            		   
+            			var errMsg = JSON.parse(oError.responseText);
+         		        var errDetails = errMsg.error.innererror.errordetails;
+         		        var msg = '';
+
+         		        for (var i = 0; i < errDetails.length; i++) {
+         		            msg += errDetails[i].message + '\n';
+         		        }
+
+         		        MessageBox.warning(msg, {
+         		            title: 'Warning',
+         		            onClose: function () {
+         		            }
+         		        });
+            		}
+
+            	});
+            }
+           
+            if(DriverImage1 == "X")
+            	{
+            	modelData.DriverImage ="X"
+            	}
+            if(VehicleImage1 == "X")
+            	{
+            	modelData.VehicleImage ="X"
+            	}
+            that.onCaptureDriverSave();
+            that.onCaptureVehicleSave();
+            sap.ui.core.BusyIndicator.show(0);
+            oDataModel.create("/ZET_VEHTRACK_EXTSet", modelData, {
+                success: function (oData) {
+                    if (oData.MessageType === "E") {
+                        MessageBox.error(oData.Message);
+                    
+                    } else { 
+                   
+                        mainModel.GeNo = oData.GeNo
+                        mainModel.GateEntryBy = oData.GateEntryBy;
+                        mainModel.GateEntryDate = oData.GateEntryDate;
+                        mainModel.GateEntryTm = oData.GateEntryTm;
+                        that.getView().getModel().refresh();
+                       
+                        var Message = oBundle.getText("success.Submitted") + " " + oData.GeNo;
+                        MessageBox.success(oData.Message, {
+                       
+                            onClose: function (oData) {
+                            	
+                            	var date = oData.GateEntryDate;
+                            	var time = oData.GateEntryTm;
+                            	that.onNavBack();
+                            	
+                            	that.getView().byId("iOutBoundGetEntry").setValue("");
+                            	
+         
+                            },
+                            error: function (oError) { 
+                                MessageBox.error(oBundle.getText("error.TryAgain"));
+                              
+                            },
+                        });
+                    }
+                    sap.ui.core.BusyIndicator.hide();
+                }
+            });
+        },
+
+ 
+        ////////////////////////////////GENERIC FUNCTIONS///////////////////////////////
+       
+ 
+        onNavBack: function (oEvent) {
+        	if(that.getView().byId("fcMainGateEntryform").getVisible() == false){
+        		window.close();
+        	}
+        	
+        	 that.getView().byId("iOutBoundGetEntry").setEnabled(false);  
+            that.getView().byId("fcMainGateEntryform").setVisible(false);
+            that.getView().byId("fcFirstPage").setVisible(true);
+            that.getView().byId("bSave").setVisible(false);
+            that.getView().byId("flexBox1").setVisible(false);
+            that.getView().byId("bDriver").setEnabled(true);
+            that.getView().byId("iLicenseState").setValue(""); 
+            var videos = [driverVideoElement, vehicleVideoElement];
+            var containerIds = ["videoContainer1", "videoContainer2"];
+
+            videos.forEach((video, index) => {
+                const containerId = containerIds[index];
+                const videoContainer = this.byId(containerId);
+
+                if (videoContainer && videoContainer.getDomRef().contains(video)) {
+                    videoContainer.getDomRef().removeChild(video);
+
+                    const tracks = video.srcObject.getTracks();
+                    tracks.forEach(track => track.stop());
+                }
+            });
+            isDriverVideoStarted = false;
+            isVehicleVideoStarted = false;
+            that.getView().byId("bDriverSnap").setVisible(false);
+            that.clearCapturedImages();
+        },
+        clearCapturedImages: function () {
+            var capturedDriverImage = this.getView().byId("capturedDriverImage");
+            capturedDriverImage.setSrc("");
+            capturedDriverImage.setVisible(false);
+            var capturedVehicleImage = this.getView().byId("capturedVehImage");
+            capturedVehicleImage.setSrc("");
+            capturedVehicleImage.setVisible(false);
+        },
+ 
+        fnClearScreen: function () {
+            that.getView().byId("iVehicleGateRepNo").setValue("");
+            that.getView().byId("iGateInNoDescription").setText("");
+            that.getView().byId("iEPlan" +
+            		"t").setValue("");
+            that.getView().byId("iEPlantDescription").setText("");
+            that.getView().byId("iGateInNo").setValue("");
+ 
+        },
+ 
+        validateFirstScreen: function (action) {
+            //01 = With Reporting Number
+            //02 = Without Report Number
+ 
+            var err = 0;
+            if (action == "01") {
+                if (that.getView().byId("iVehicleGateRepNo").getValue().trim() == "") {
+                    that.fnValidateField("iVehicleGateRepNo", "E", "error.Mandatory", "I");
+                    err++;
+                }
+                else if (that.getView().byId("iVehicleGateRepNo").getValue().trim().length != 10) {
+                    that.fnValidateField("iVehicleGateRepNo", "E", "error.gateRepNo", "I");
+                    err++;
+                }
+            }
+ 
+            if (that.getView().byId("iEPlant").getValue().trim() == "") {
+                that.fnValidateField("iEPlant", "E", "error.Mandatory", "I");
+                err++;
+            }
+ 
+            if (that.getView().byId("iGateInNo").getValue().trim() == "") {
+                that.fnValidateField("iGateInNo", "E", "error.Mandatory", "I");
+                err++;
+            }
+            return err;
+        },
+ 
+        fnGotoNextScreen: function (action) {
+            that.getView().byId("fcMainGateEntryform").setVisible(true);
+            that.getView().byId("flexBox1").setVisible(true);
+            that.getView().byId("fcFirstPage").setVisible(false);
+            that.getView().byId("lOutBoundGetEntry").setVisible(true);
+            that.getView().byId("iOutBoundGetEntry").setVisible(true);
+            that.getView().byId("bSave").setVisible(true);
+            var fieldList = ["iVehicleNo",
+                 "iTransporterCode", "iFitnessVupto",
+                "iMvTaxupto", "iInsuranceUpto", "iPuccUpto", "iDestination"];
+            if (action == "01") {
+                that.getView().byId("lVehicleGateReportNo").setVisible(true);
+                that.getView().byId("iVehicleGateReportNo").setVisible(true);
+                that.getView().byId("bSubmitVehicle").setVisible(false);
+                fieldList.forEach(function (item) {
+                    that.getView().byId(item).setEnabled(false);
+                })
+            }
+            else if (action == "02") {
+                that.getView().byId("lVehicleGateReportNo").setVisible(false);
+                that.getView().byId("iVehicleGateReportNo").setVisible(false);
+                that.getView().byId("bSubmitVehicle").setVisible(true);
+                fieldList.forEach(function (item) {
+                    that.getView().byId(item).setEnabled(true);
+                })
+            }
+            that.setFieldFormatterForNextScreen();
+        },
+ 
+        setFieldFormatterForNextScreen: function () {
+            ["iVehicleNo", "iDriverLicenseNo"].forEach(function (item) {
+                that.getView().byId(item).attachBrowserEvent("keypress", function (e) {
+                    var key_codes = [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 0, 8, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90,
+                        97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122];
+                    if (!($.inArray(e.which, key_codes) >= 0)) {
+                        e.preventDefault();
+                    }
+                });
+            });
+            
+            ["iDriverNm"].forEach(function (item) {
+                that.getView().byId(item).attachBrowserEvent("keypress", function (e) {
+                    // Alphanumeric key codes (A-Z, a-z, 0-9)
+                    var key_codes = Array.from({ length: 26 }, (_, i) => 65 + i)
+                        .concat(Array.from({ length: 26 }, (_, i) => 97 + i))
+                        .concat(Array.from({ length: 10 }, (_, i) => 48 + i));
+
+                    // Additional key codes for space, backspace, and parentheses
+                    key_codes = key_codes.concat([32, 8, 40, 41]);
+
+                    // Check if the pressed key is not alphanumeric, a number, space, backspace, or parentheses
+                    if (!key_codes.includes(e.which)) {
+                        e.preventDefault();
+                    }
+                });
+            });
+
+        },
+ 
+        prepareModel: function () {
+            var modelData = jQuery.extend({}, that.getView().getModel().getData());
+            if (+modelData.VgrNo == 0) {
+                modelData.VgrNo = "";
+            }
+            return modelData;
+        },
+ 
+        fnValidateField: function (field, errorState, txt, type, flag) {
+            /*
+             * I - Input Field S - Select CB - ComboBox DP - DatePicker CBox -
+             * CheckBox RB - RadioButton B - Button
+             */
+            if (errorState === "E") {
+                errorState = "Error";
+            } else if (errorState === "N") {
+                errorState = "None";
+            } else if (errorState === "EMP") {
+                errorState = "Emphasized";
+            } else if (errorState === "R") {
+                errorState = "Reject";
+            } else if (errorState === "D") {
+                errorState = "Default";
+            }
+ 
+            if (txt != undefined && txt != "") {
+                var lv_txt = oBundle.getText(txt);
+            }
+            if (flag === "X" && flag !== undefined) {
+                if (type === "B") {
+                    sap.ui.getCore().getControl(field).setType(errorState);
+                } else if (type === "I" || type === "CB" || type === "DP") {
+                    sap.ui.getCore().getControl(field).setValueState(errorState);
+                    sap.ui.getCore().getControl(field).setValueStateText(lv_txt);
+                    sap.ui.getCore().getControl(field).setTooltip(lv_txt);
+                } else if (type === "CBox" || type === "RB") {
+                    sap.ui.getCore().getControl(field).setValueState(errorState);
+                    sap.ui.getCore().getControl(field).setTooltip(lv_txt);
+                } else if (type === "S") {
+                    sap.ui.getCore().getControl(field).setTooltip(lv_txt);
+                }
+            } else if (flag === undefined) {
+                if (type === "B") {
+                    that.getView().byId(field).setType(errorState);
+                } else if (type === "I" || type === "CB" || type === "DP") {
+                    that.getView().byId(field).setValueState(errorState);
+                    that.getView().byId(field).setValueStateText(lv_txt);
+                    that.getView().byId(field).setTooltip(lv_txt);
+                } else if (type === "CBox" || type === "RB") {
+                    that.getView().byId(field).setValueState(errorState);
+                    that.getView().byId(field).setTooltip(lv_txt);
+                } else if (type === "S") {
+                    that.getView().byId(field).setTooltip(lv_txt);
+                }
+            }
+        },
+ 
+        onStartDriverVideo: function () {
+        	
+            if (isDriverVideoStarted) {
+                MessageToast.show(oBundle.getText("error.camInUse"));
+                return;
+            }
+ 
+            const video = document.createElement("video");
+            video.width = 400;
+            video.height = 300;
+ 
+            const videoContainer = this.byId("videoContainer1");
+            const snapButton = this.byId("bDriverSnap");
+ 
+            videoContainer.getDomRef().appendChild(video);
+            snapButton.setVisible(true);
+            snapButton.setEnabled(false); 
+ 
+            const onSuccess = function (stream) {
+                video.srcObject = stream;
+                video.onloadedmetadata = function (e) {
+                    video.play();
+                    snapButton.setVisible(true);
+                    snapButton.setEnabled(true); 
+                };
+            };
+ 
+            const onError = function (error) {
+                MessageToast.show(oBundle.getText("error.failedCamAccess") + error);
+                isDriverVideoStarted = false;
+                videoContainer.getDomRef().removeChild(video);
+            };
+ 
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(onSuccess)
+                .catch(onError); 
+ 
+            isDriverVideoStarted = true;
+            driverVideoElement = video;
+        },
+        
+
+        onCaptureDriverSnap: function (oEvent) {
+        	
+            const video = document.querySelector("video");
+ 
+            if (!video) {
+                MessageToast.show(oBundle.getText("error.videoNotFound"));
+                return;
+            }
+ 
+            if (!isDriverVideoStarted) {
+                MessageToast.show(oBundle.getText("error.startVideoFirst"));
+                return;
+            }
+ 
+            video.pause();
+ 
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            canvas.width = video.width;
+            canvas.height = video.height;
+            context.drawImage(video, 0, 0, video.width, video.height);
+            
+            const imageDataURL = canvas.toDataURL("image/jpeg", 0.8);
+             imgDriverURL = imageDataURL.split(",")[1];
+            
+            if (imageDataURL === "") {
+                DriverImage1 = "";
+            } else {
+                DriverImage1 = "X";
+            }
+            const capturedImage = this.byId("capturedDriverImage");
+            const snapButton = this.byId("bDriverSnap");
+            snapButton.setVisible(false);  
+            capturedImage.setSrc(imageDataURL);
+            capturedImage.setVisible(true);
+ 
+            const stream = video.srcObject;
+ 
+            if (stream) {
+                stream.getTracks()[0].stop();
+            }
+ 
+            const videoContainer = this.byId("videoContainer1");
+            videoContainer.getDomRef().removeChild(video);
+ 
+            isDriverVideoStarted = false;
+            driverVideoElement = null; 
+            
+        },
+        onCaptureDriverSave: function(oEvent){
+        	
+             var fileName = "VD" + that.getView().byId("iVehicleNo").getValue();
+             var oData1 = "/sap/opu/odata/sap/ZMP_MEDIA_SRV/ZET_MEDIASet";
+             var oDataModel3 = new ODataModel(oData1);
+             const token = oDataModel3.getSecurityToken();
+             
+             $.ajax({
+                 url: "/sap/opu/odata/sap/ZMP_MEDIA_SRV/ZET_MEDIASet",
+                 async: true,
+                 dataType: "json", 
+                 cache: false,
+                 processData: false,
+                 contentType: "image/jpeg",
+                 data: imgDriverURL,
+                 type: "POST",
+                 beforeSend: function (xhr) {
+                     xhr.setRequestHeader("X-CSRF-Token", token);
+                     xhr.setRequestHeader("SLUG", fileName);
+                 },
+
+                 success: function (oData) {
+                	
+                 },
+                 error: function (oError) {
+
+                	 that.onExceptionHandling(oError);
+                 }
+             });
+        },
+        onChangeCamera: function (oEvent) {
+            var oFileUploader = oEvent.getSource();
+            var aFiles = oEvent.getParameter("files");
+
+            if (aFiles && aFiles.length > 0) {
+              var oFile = aFiles[0];
+              var reader = new FileReader();
+
+              reader.onload = function(e) {
+
+              imgVehicleURL = e.target.result.split(",")[1];
+              const capturedImage = that.byId("capturedVehImage");
+              capturedImage.setSrc(e.target.result);
+              capturedImage.setVisible(true);
+              };
+              reader.readAsDataURL(oFile);
+            }
+          },   
+
+        onCaptureVehicleSave: function(){
+        	
+
+        	var fileName = "VV" + that.getView().byId("iVehicleNo").getValue();; 
+             
+             var oData1 = "/sap/opu/odata/sap/ZMP_MEDIA_SRV/ZET_MEDIASet";
+             var oDataModel3 = new ODataModel(oData1);
+             const token = oDataModel3.getSecurityToken();
+             
+             $.ajax({
+                 url: "/sap/opu/odata/sap/ZMP_MEDIA_SRV/ZET_MEDIASet",
+                 async: true,
+                 dataType: "json", 
+                 cache: false,
+                 processData: false,
+                 contentType: "image/jpeg",
+                 data: imgVehicleURL,
+                 type: "POST",
+                 beforeSend: function (xhr) {
+                     xhr.setRequestHeader("X-CSRF-Token", token);
+                     xhr.setRequestHeader("SLUG", fileName);
+                 },
+
+                 success: function (oData) {
+                 },
+                 error: function (oError) {
+                	 that.onExceptionHandling(oError);
+                    
+                 }
+             });
+        }, 
+    });
+});

@@ -1,0 +1,977 @@
+<mvc:View controllerName="zvehiclereport.VehicleReport"
+	xmlns:mvc="sap.ui.core.mvc" displayBlock="true" xmlns="sap.m"
+	xmlns:f="sap.ui.layout.form" xmlns:l="sap.ui.layout"
+	xmlns:html="http://www.w3.org/1999/xhtml" xmlns:u="sap.ui.unified">
+	<App>
+		<pages>
+			<Page id="mainpage" title="{i18n>title}"
+				navButtonPress="onNavBack" showNavButton="true">
+				<content>
+					<f:Form id="fmainGateEntry">
+						<f:layout>
+							<f:ResponsiveGridLayout columnsM="1"
+								columnsL="1" emptySpanM="1" emptySpanL="1" labelSpanM="2"
+								labelSpanL="2" />
+						</f:layout>
+						<f:formContainers>
+							<f:FormContainer id="fcFirstPage">
+								<f:formElements>
+									<f:FormElement id="feButtons">
+										<f:fields>
+											<Button id="bWithoutReportingNumber" visible="true"
+												text="{i18n>button.VehicleWithoutReportingNumber}" class=""
+												press="onWithoutReportingNumber" type="Emphasized">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Button>
+											<Button id="bWithReportingNumber"
+												text="{i18n>button.VehicleWithReportingNumber}"
+												press="onWithReportingNumber" type="Emphasized">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Button>
+										</f:fields>
+									</f:FormElement>
+									
+									<f:FormElement id="feInput">
+										<f:fields>
+											<Label id="lEPlant" text="{i18n>label.Plant}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true" width="180px" required="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iEPlant" visible="true" valueHelpOnly="false"
+												maxLength="4" width="90px" showValueHelp="true"
+												valueHelpRequest="handlePlantValueHelpRequest">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L1 M1 S1"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="iEPlantDescription"
+												class="sapUiSmallMarginTop" visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L3 M3 S3"></l:GridData>
+												</layoutData>
+											</Label>
+											<Label id="lVehicleGateRepNo"
+												text="{i18n>label.VehicleGateRepNo}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true" width="180px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iVehicleGateRepNo" visible="true"
+												editable="true" liveChange="onLiveChgvReNo" maxLength="10"
+												width="170px" valueHelpOnly="false" showValueHelp="true"
+												valueHelpRequest="handleGateRepNoValueHelpRequest">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L3 M3 S3"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lGateInNo" text="{i18n>label.GateInNo}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true" width="180px" required="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iGateInNo" valueHelpOnly="false" value=""
+												class="" visible="true" maxLength="4" width="90px"
+												showValueHelp="true"
+												valueHelpRequest="handleGateInNoValueHelpRequest">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L1 M1 S1"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="iGateInNoDescription"
+												class="sapUiSmallMarginTop" visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L4 M4 S4"></l:GridData>
+												</layoutData>
+											</Label>
+										</f:fields>
+									</f:FormElement>
+								</f:formElements>
+							</f:FormContainer>
+							<f:FormContainer id="fcMainGateEntryform"
+								visible="false">
+								<f:formElements>
+									<f:FormElement id="feMainGateEntryform"
+										visible="true">
+										<f:fields>
+											<Label id="lGateNtryno" text="{i18n>label.GateNtryno}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iGateNtryno" enabled="false" value="{/GeNo}"
+												visible="true" width="110px" maxLength="10">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Input>
+											
+											<Label id="lVehicleGateReportNo"
+												text="{i18n>label.VehicleGateReportNo}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true" width="180px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iVehicleGateReportNo" value="{/VgrNo}"
+												visible="true" enabled="false" submit="onSubmitGateReportNo"
+												liveChange="onLiveChgvReNo" maxLength="10" width="120px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lEGateInNo" text="{i18n>label.GateInNo}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iEGateInNo" valueHelpOnly="false"
+												enabled="false" value="{/GateInNo}" visible="true"
+												maxLength="4" width="70px" showValueHelp="true"
+												valueHelpRequest="onValueHelpforGateInNoWithoutReNo">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L1 M1 S1"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lEGateInNoDescription" text="{/Gatedesc}"
+												class="sapUiSmallMarginTop" visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L3 M3 S3"></l:GridData>
+												</layoutData>
+											</Label>
+											<Label id="lVehicleNo" text="{i18n>label.VehicleNo}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<HBox>
+												<Input id="iVehicleNo" value="{/VehNo}" visible="true"
+													maxLength="10" width="150px" liveChange="onVehicleLiveChg"
+													submit="onSubmitVehicle"   
+													valueHelpOnly="false" showValueHelp="true"
+													valueHelpRequest="handleVehicleNoHelpRequest">
+												</Input>
+												<Button id="bSubmitVehicle"
+													class="sapUiTinyMarginBegin" type="Emphasized"
+													icon="sap-icon://arrow-right" press="onSubmitVehicle" />
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</HBox>
+											<Label id="lPlant" text="{i18n>label.Plant}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L1 M1 S1"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iPlant" value="{/Werks}" enabled="false"
+												visible="true" maxLength="4" width="90px"
+												valueHelpOnly="false" showValueHelp="true"
+												valueHelpRequest="onValueHelpforPlantWithoutReNo">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L1 M1 S1"
+														span="L1 M1 S1"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lPlantDescription" text="{/PlantDescr}"
+												class="sapUiSmallMarginTop" visible="true" width="300px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L3 M3 S3"></l:GridData>
+												</layoutData>
+											</Label>
+											<Label id="lMaterialType"
+												text="{i18n>label.MaterialType}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iMaterialType" value="{/MtrlType}"
+												visible="true" maxLength="4" width="100px"
+												showValueHelp="true" valueHelpOnly="false"
+												valueHelpRequest="handleMaterialTypValueHelpRequest">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L1 M1 S1"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lMaterialTypeDesc" text="{/Mtrldesc}"
+												class="sapUiSmallMarginTop" visible="true" width="300px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L3 M3 S3"></l:GridData>
+												</layoutData>
+											</Label>
+											<Label id="lOutBoundGetEntry" text="{i18n>label.OutBoundGetEntry}"
+												class="sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false" linebreakM="false"
+														linebreakL="false" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iOutBoundGetEntry" enabled="false" 
+												visible="true" width="110px" maxLength="10">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lVehicleTyp" text="{i18n>label.VehicleTyp}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											
+											<Input id="iVehicleTyp" value="{/VehType}" enabled="false"
+												visible="true" maxLength="10" width="70px"
+												showValueHelp="true" valueHelpOnly="false"
+												valueHelpRequest="handleVehicleTypValueHelpRequest">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L1 M1 S1"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lVehicleTypDescription"
+												text="{/VehTypeDescr}" class="sapUiSmallMarginTop"
+												visible="true" width="300px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L3 M3 S3"></l:GridData>
+												</layoutData>
+											</Label>
+											
+											
+											
+											<Label id="lMoveMentType"
+												text="{i18n>label.MoveMentType}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iMoveMentType" visible="true" maxLength="8"
+												width="10px" enabled="false">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L1 M1 S1"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lMoveMentTypeDesc"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true" width="300px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L3 M3 S3"></l:GridData>
+												</layoutData>
+											</Label>
+											<Label id="lTransporterCode"
+												text="{i18n>label.TransporterCode}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+										<Input id="iTransporterCode" value="{/Lifnr}"
+												visible="true" maxLength="10" width="170px"
+												showValueHelp="true" valueHelpOnly="false"
+												valueHelpRequest="handleTransporterCodeValueHelpRequest">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lTransporterNm" 
+												text="{i18n>label.TransporterNm}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true" >
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iTransporterNmDesc" value="{/Trptnm}"
+												visible="true" width="320px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L4 M4 S4"></l:GridData>
+												</layoutData>
+											</Input>
+											
+											<Label id="lFitnessVupto"
+												text="{i18n>label.FitnessVupto}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<DatePicker id="iFitnessVupto"
+												change="fnFitnessVuptoChg" displayFormat="dd/MM/yyyy"
+												valueFormat="ddMMyyyy" dateValue="{/FitnessUptoDt}"
+												editable="false" visible="true" width="130px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</DatePicker>
+											<Label id="lMvTaxupto" text="{i18n>label.MvTaxupto}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<DatePicker id="iMvTaxupto" editable="false"
+												change="fnMvTaxuptoChg" displayFormat="dd/MM/yyyy"
+												valueFormat="ddMMyyyy" dateValue="{/TaxUptoDt}" class=""
+												visible="true" width="130px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</DatePicker>
+											<Label id="lInsuranceUpto"
+												text="{i18n>label.InsuranceUpto}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<DatePicker id="iInsuranceUpto" editable="false"
+												change="fnInsuranceUptoChg" displayFormat="dd/MM/yyyy"
+												valueFormat="ddMMyyyy" dateValue="{/InsUptoDt}"
+												visible="true" width="130px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</DatePicker>
+											<Label id="lPuccUpto" text="{i18n>label.PuccUpto}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<DatePicker id="iPuccUpto" editable="false"
+												change="fnPuccUptoChg" displayFormat="dd/MM/yyyy"
+												valueFormat="ddMMyyyy" dateValue="{/PucUptoDt}"
+												visible="true" width="130px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</DatePicker>
+											<!--  BOA: RM VTS 01 16-10-24 -->
+												<Label id="lPhoneNo" text="{i18n>label.PhoneNo}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="false">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+										<Input id="iPhoneNo" 					
+												 visible="false" maxLength="15"
+												width="150px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Input>
+											<!--  EOA: RM VTS 01 16-10-24 -->
+											<Label id="lDriverLicenseNo"
+												text="{i18n>label.DriverLicenseNo}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iDriverLicenseNo" liveChange="lvChgDrLcn"
+												value="{/LicenceNo}" visible="true" maxLength="15"
+												width="165px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lDriverNm" text="{i18n>label.DriverNm}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iDriverNm" value="{/DriverName}" showValueHelp="false"
+												visible="true" width="290px" maxLength="40" 
+												 valueHelpRequest="handleDriverNmValueHelpRequest">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L3 M3 S3"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lLicenseState"
+												text="{i18n>label.LicenseState}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iLicenseState" liveChange="lvChgLcnState"
+												visible="true" maxLength="20" width="180px"
+												showValueHelp="true" valueHelpOnly="true"
+												valueHelpRequest="handleLicenceStateValueHelpRequest">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lLicenseExpDate"
+												text="{i18n>label.LicenseExpDate}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<DatePicker id="iLicenseExpDate"
+												displayFormat="dd/MM/yyyy" valueFormat="ddMMyyyy"
+												change="lvChglcnExpDate" dateValue="{/LicenceExpDt}"
+												class="" visible="true" width="140px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</DatePicker>
+											<Label id="lDestination"
+												text="{i18n>label.Destination}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iDestination" value="{/Destination}"
+												visible="true" width="150px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lEnterBy" text="{i18n>label.EnterBy}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="true" linebreakM="true"
+														linebreakL="true" indent="L0 M0 S0" span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iEnterBy" enabled="false"
+												value="{/GateEntryBy}" visible="true" maxLength="12">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L1 M1 S1"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lEnterDate" text="{i18n>label.EnterDate}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L1 M1 S1"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iEnterDate" enabled="false" class=""
+												visible="true" width="100px">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L2 M1 S1"></l:GridData>
+												</layoutData>
+											</Input>
+											<Label id="lEnterTime" text="{i18n>label.EnterTime}"
+												class="sapUiLargeMarginBegin sapUiSmallMarginTop"
+												visible="true">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M1 S1"
+														span="L2 M2 S2"></l:GridData>
+												</layoutData>
+											</Label>
+											<Input id="iEnterTime" enabled="false"
+												value="{/GateEntryTm}" class="" visible="true" maxLength="8">
+												<layoutData>
+													<l:GridData linebreakS="false"
+														linebreakM="false" linebreakL="false" indent="L0 M0 S0"
+														span="L1 M1 S1"></l:GridData>
+												</layoutData>
+											</Input>
+										</f:fields>
+									</f:FormElement>
+								</f:formElements>
+							</f:FormContainer>
+						</f:formContainers>
+					</f:Form>
+					<FlexBox id="flexBox1" direction="Row"
+						class="sapUiLargeMarginBegin sapUiLargeMarginEnd"
+						justifyContent="SpaceBetween" alignItems="Center" visible="false">
+						<VBox class="sapUiLargeMarginBegin">
+							<HBox justifyContent="Center">
+								<Button id="bDriver" text="{i18n>Button.DriverPic}"
+									tooltip="{i18n>tooltip.DriverImg}" press="onStartDriverVideo"
+									class="sapUiLargeMarginBegin" />
+								<Button id="bDriverSnap" text="{i18n>Button.Capture}"
+									press="onCaptureDriverSnap" visible="false"
+									tooltip="{i18n>tooltip.DriverImgCapture}"
+									class="sapUiSmallMarginBegin" />
+							</HBox>
+							<html:div id="videoContainer1" />
+							<Image id="capturedDriverImage"
+								class="sapUiLargeMarginBegin" width="150px" height="150px"
+								visible="false" />
+						</VBox>
+						<VBox id="imageContainer" class="sapUiLargeMarginEnd">
+							<HBox>
+								<u:FileUploader 
+									class="sapUiSmallMarginBegin" tooltip="{i18n>tooltip.VehImg}"
+									multiple="false" buttonOnly="true"
+									buttonText="{i18n>Button.VehiclePic}" uploadOnChange="false"
+									sendXHR="true" useMultipart="false"
+									fileType="JPG,JPEG,jpeg,jpg,PNG,png" sameFilenameAllowed="true"
+									typeMissmatch="onTypeMissmatch" change="onChangeCamera" />
+							</HBox>
+							<Image id="capturedVehImage" width="150px" height="150px"
+								visible="false" />
+						</VBox>
+					</FlexBox>
+				</content>
+				<footer>
+					<Toolbar>
+						<ToolbarSpacer />
+						<Button id="bSave" type="Accept" text="{i18n>button.bSave}"
+							icon="sap-icon://save" press="onSavePress" visible="false" />
+					</Toolbar>
+				</footer>
+			</Page>
+			<Page id="dialogPage">
+				<Dialog id="diaValueHelpPlant" title="{i18n>title.Plant}"
+					contentWidth="25rem" contentHeight="25rem">
+					<SearchField id="searchPlant" width="100%"
+						placeholder="Search.." liveChange="onSearchPlant"
+						search="onSearchPlant" />
+					<Table id="tPlant" mode="None" items="{/results}">
+						<columns>
+							<Column>
+								<header>
+									<Label text="{i18n>column.Plant}" />
+								</header>
+							</Column>
+							<Column>
+								<header>
+									<Label text="{i18n>column.Description}" />
+								</header>
+							</Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Active"
+								press="fnPlantVHPress">
+								<Text id="tVHPlant" text="{Werks}">
+								</Text>
+								<Text id="tVHPlantName" text="{Name1}">
+								</Text>
+							</ColumnListItem>
+						</items>
+					</Table>
+					<buttons>
+						<Button text="{i18n>button.Cancel}" press="fnClosePlantVH"></Button>
+					</buttons>
+				</Dialog>
+
+				<Dialog id="diaValueHelpGateInNo"
+					title="{i18n>title.GateInNo}" contentWidth="25rem"
+					contentHeight="25rem">
+					<SearchField id="searchGateInNo" width="100%"
+						placeholder="Search.." liveChange="onSearchGateInNo"
+						search="onSearchGateInNo" />
+					<Table id="tGateInNo" mode="None" items="{/results}">
+						<columns>
+							<Column>
+								<header>
+									<Label text="{i18n>column.GateInNo}" />
+								</header>
+							</Column>
+							<Column>
+								<header>
+									<Label text="{i18n>column.Description}" />
+								</header>
+							</Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Active"
+								press="fnGateInNoVHPress">
+								<Text id="tVHGateInNo" text="{Gateno}">
+								</Text>
+								<Text id="tVHGateInNoDsc" text="{Gatedesc}">
+								</Text>
+							</ColumnListItem>
+						</items>
+					</Table>
+					<buttons>
+						<Button text="{i18n>button.Cancel}"
+							press="fnCloseGateInNoVH"></Button>
+					</buttons>
+				</Dialog>
+				<Dialog id="diaValueHelpGateRepNo"
+					title="{i18n>title.GateRepNo}" contentWidth="30rem"
+					contentHeight="25rem">
+					<SearchField id="searchGateRepNo" width="100%"
+						placeholder="Search.."
+						liveChange="onSearchGateRepNo" search="onSearchGateRepNo" />
+					<Table id="tGateRepNo" mode="None" items="{/results}">
+						<columns>
+							<Column>
+								<header>
+									<Label text="{i18n>column.VehNo}" />
+								</header>
+							</Column>
+							<Column>
+								<header>
+									<Label text="{i18n>column.GateRepNo}" />
+								</header>
+							</Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Active"
+								press="fnGateRepNoVHPress">
+								<Text id="tVHGEPlant" text="{veh_no}">
+								</Text>
+								<Text id="tVHGateRepNo" text="{vgr_no}">
+								</Text>
+							</ColumnListItem>
+						</items>
+					</Table>
+					<buttons>
+						<Button text="{i18n>button.Cancel}"
+							press="fnCloseDiaGateRepNoVH"></Button>
+					</buttons>
+				</Dialog>
+
+				<Dialog id="diaValueHelpMaterialTyp"
+					title="{i18n>title.MaterialTyp}" contentWidth="30rem"
+					contentHeight="30rem">
+					<SearchField id="searchMaterialTyp" width="100%"
+						placeholder="Search.."
+						liveChange="onSearchMaterialTyp" search="onSearchMaterialTyp" />
+					<Table id="tMaterialTyp" mode="None" items="{/results}">
+						<columns>
+							<Column>
+								<header>
+									<Label text="{i18n>column.MaterialTyp}" />
+								</header>
+							</Column>
+							<Column>
+								<header>
+									<Label text="{i18n>column.Description}" />
+								</header>
+							</Column>
+							<Column>
+								<header>
+									<Label text="{i18n>column.MovTyp}" />
+								</header>
+							</Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Active"
+								press="fnMtrlTypeVHPress">
+								<Text id="tVHMaterialTyp" text="{MtrlType}">
+								</Text>
+								<Text id="tVHMaterialTypDsc" text="{MtrlDescr}">
+								</Text>
+								<Text id="tVHMob" text="{VehMoveType}"
+									class="sapUiSmallMarginBegin">
+								</Text>
+							</ColumnListItem>
+						</items>
+					</Table>
+					<buttons>
+						<Button text="{i18n>button.Cancel}"
+							press="fnCloseMaterialTypVH"></Button>
+					</buttons>
+				</Dialog>
+
+				<Dialog id="diaValueHelpVehicleTyp"
+					title="{i18n>title.VehTyp}" contentWidth="25rem"
+					contentHeight="25rem">
+					<Table mode="None" items="{/results}">
+						<columns>
+							<Column>
+								<header>
+									<Label text="{i18n>column.VehTyp}" />
+								</header>
+							</Column>
+							<Column>
+								<header>
+									<Label text="{i18n>column.Description}" />
+								</header>
+							</Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Active"
+								press="fnVehicleTypeVHPress">
+								<Text id="tVHVehTyp" text="{VehType}">
+								</Text>
+								<Text id="tVHVehTypDsc" text="{VehTypeDescr}">
+								</Text>
+							</ColumnListItem>
+						</items>
+					</Table>
+					<buttons>
+						<Button text="{i18n>button.Cancel}"
+							press="fnCloseVehicleTypVH"></Button>
+					</buttons>
+				</Dialog>
+
+				<Dialog id="diaValueHelpTransporterCode"
+					title="{i18n>title.TransporterCode}" contentWidth="30rem"
+					contentHeight="30rem">
+					<SearchField id="searchTransporterCode" width="100%"
+						placeholder="Search.."
+						liveChange="onSearchTransporterCode"
+						search="onSearchTransporterCode" />
+					<Table id="tTransporterCode" mode="None" items="{/results}">
+						<columns>
+							<Column>
+								<header>
+									<Label text="{i18n>column.NewTransporterCode}" />
+								</header>
+							</Column>
+							<Column>
+								<header>
+									<Label text="{i18n>column.NewDescription}" />
+								</header>
+							</Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Active"
+								press="fnTransporterCodeVHPress">
+								<Text id="tVHTransporterCode" text="{Lifnr}">
+								</Text>
+								<Text id="tVHTransporterCodeDsc" text="{name1}">
+								</Text>
+							</ColumnListItem>
+						</items>
+					</Table>
+					<buttons>
+						<Button text="{i18n>button.Cancel}"
+							press="fnCloseTransporterCodeVH"></Button>
+					</buttons>
+				</Dialog>
+				
+				
+				<Dialog id="diaValueHelpDriverNm" title="{i18n>title.DriverNm}"
+					contentWidth="25rem" contentHeight="25rem">
+					<SearchField id="searchDriverName" width="100%"
+						placeholder="Search.." liveChange="onSearchDriverNm"
+						search="onSearchDriverNm" />
+					<Table id="tDriverNm" mode="None" items="{/results}">
+						<columns>
+							<Column>
+								<header>
+									<Label text="{i18n>column.DriverNm}" />
+								</header>
+							</Column>
+							<Column>
+								<header>
+									<Label text="{i18n>column.DriverLicence}" />
+								</header>
+							</Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Active"
+								press="fnDriverNmVHPress">
+								<Text id="tVHDriverNm" text="{Werks}">
+								</Text>
+								<Text id="tVHDriverLicense" text="{Name1}">
+								</Text>
+							</ColumnListItem>
+						</items>
+					</Table>
+					<buttons>
+						<Button text="{i18n>button.Cancel}" press="fnCloseDriverNmVH"></Button>
+					</buttons>
+				</Dialog>
+	
+				<Dialog id="diaValueHelpLicenceState"
+					title="{i18n>title.LicenceState}" contentWidth="20rem"
+					contentHeight="25rem">
+					<SearchField id="searchLicenceState" width="100%"
+						placeholder="Search.."
+						liveChange="onSearchLicenceState" search="onSearchLicenceState" />
+					<Table id="tLicenseState" mode="None" items="{/results}">
+						<columns>
+							<!-- <Column> <header> <Label text="{i18n>column.LicenceState}" /> 
+								</header> </Column> -->
+							<Column>
+								<header>
+									<Label text="{i18n>column.DescriptionC}" />
+								</header>
+							</Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Active"
+								press="fnLicenceStateVHPress">
+								<!-- <Text id="tVHLicenceState" text="{bland}"> </Text> -->
+								<Text id="tVHLicenceStateDesc" text="{Bezei}">
+								</Text>
+
+							</ColumnListItem>
+						</items>
+					</Table>
+					<buttons>
+						<Button text="{i18n>button.Cancel}"
+							press="fnCloseLicenceStateVH"></Button>
+					</buttons>
+				</Dialog>
+
+
+				<Dialog id="diaValueHelpVehicleNo"
+					title="{i18n>title.VehicleNo}" contentWidth="20rem"
+					contentHeight="25rem">
+					<SearchField id="searchVehicleNo" width="100%"
+						placeholder="Search.."
+						liveChange="onSearchVehicleNo" search="onSearchVehicleNo" />
+					<Table id="tVehicleNo" mode="None" items="{/results}">
+						<columns>
+							<!-- <Column> <header> <Label text="{i18n>column.LicenceState}" /> 
+								</header> </Column> -->
+							<Column>
+								<header>
+									<Label text="{i18n>column.VehNo}" />
+								</header>
+							</Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Active"
+								press="fnVehicleNoVHPress">
+								<Text id="tVHVehicleNo" text="{VehNo}">
+								</Text>
+
+
+							</ColumnListItem>
+						</items>
+					</Table>
+					<buttons>
+						<Button text="{i18n>button.Cancel}"
+							press="fnCloseVehicleNoVH"></Button>
+					</buttons>
+				</Dialog>
+			</Page>
+		</pages>
+	</App>
+</mvc:View>
